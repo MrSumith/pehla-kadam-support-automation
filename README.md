@@ -91,18 +91,25 @@ The selected ten messages are M001, M002, M004, M005, M006, M010, M012, M017, M0
 
 The sheet will contain the three required columns and 200 message rows.
 
-## 8. Cost calculation
+## 8. Measured cost per 1,000 messages
 
-Token usage (`usage.input_tokens` / `usage.output_tokens` from every API response) is stored in SQLite per successful call. `cost_report.py` multiplies it by the per-million-token prices in `.env`:
+Model: `claude-haiku-5-5` at $0.10 per 1M input tokens and $0.50 per 1M output tokens (prompts under 100K tokens).
 
-```env
-ANTHROPIC_INPUT_PRICE_PER_MILLION_USD=0.10    # Claude Haiku 5.5, prompts under 100K tokens
-ANTHROPIC_OUTPUT_PRICE_PER_MILLION_USD=0.50
-```
+Measured on the 200-message dataset (usage taken from the API responses, via `python cost_report.py`):
 
-It prints three numbers: the actual cost of the run, the cost of **classification only per 1,000 messages**, and the cost of the **full workflow per 1,000 messages** (classify every message and draft a reply for every non-STOP message; STOP replies are templated and free). The 200-message run only drafts 10 replies, so the full-workflow figure is extrapolated from the average cost per drafted reply and the STOP share in your data.
+| Step | Calls | Input tokens | Output tokens |
+|---|---|---|---|
+| Classification (all 200 messages) | 200 | 247,276 | 12,166 |
+| Reply drafting (9 LLM calls; the STOP reply is a fixed template) | 9 | 15,885 | 1,084 |
+| **Total** | 209 | 263,161 | 13,250 |
 
-Formula: `cost = (input_tokens / 1e6 x input_price) + (output_tokens / 1e6 x output_price)`. Always re-check prices at https://platform.claude.com/docs/en/about-claude/pricing and update `.env` if you change model. Haiku 5.5 uses a newer tokenizer (about 30% more tokens than Haiku 4.5 for the same text), which is already reflected because usage comes from the API response. Taxes, free credits and batch/caching discounts are not included.
+Formula: cost = (input tokens / 1,000,000 x $0.10) + (output tokens / 1,000,000 x $0.50)
+
+- Actual cost of this run: $0.0263 input + $0.0066 output = **$0.0329**
+- Classification only: $0.0308 / 200 messages x 1,000 = **$0.154 per 1,000 messages**
+- Full workflow (classify every message and draft a reply for every non-STOP message): classification $0.154 + 835 drafts x $0.000237 = **about $0.35 per 1,000 messages**. The 835 comes from 1,000 messages minus the 16.5% that are STOP requests, which use a fixed template and cost nothing.
+
+The reply cost per draft is averaged from only 9 real drafts, so the full-workflow figure is an estimate. The classification figure uses all 200 messages. Prices were checked in December 2026 and may change.
 
 ## 9. Safety and limitations
 
