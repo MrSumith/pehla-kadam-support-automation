@@ -1,7 +1,7 @@
 # Pehla Kadam — Support Inbox Automation
 
 A runnable Python project that classifies 200 customer messages into eight intents, drafts policy-compliant replies for ten selected messages, validates the final output, tracks Anthropic (Claude) token usage, and optionally uploads the result to Google Sheets.
-**Output sheet:** https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/edit
+**Output sheet:** https://docs.google.com/spreadsheets/d/10__mLr9iG2wGXGoObG49bjwTvCKryjUCjXFY0Vg93ao/edit?usp=sharing
 ## 1. Requirements
 
 - Python 3.11+ recommended
